@@ -56,7 +56,7 @@ data/                      資料庫、日報 .md、記錄檔（從原始碼執�
 
 要先 `pip install pyinstaller`；安裝程式（`packaging/Setup.cs`）用 Windows 內建的 .NET 編譯器。
 
-**更新**：有新版本時上方會出現「立即更新」，設定頁最下面也可以檢查。原始碼版：程式檔改過就算有更新，按了會重新啟動。安裝版：讀更新來源的 `latest.json`，下載安裝檔、核對 SHA-256，換掉程式後重新開啟；失敗時舊版不受影響。發布新版：改 `newses/core/config.py` 的 `APP_VERSION`，再執行 `build.py`。更新來源寫在 `packaging/feed.txt`（沒有這個檔案就用 `dist` 資料夾）；發布時把 `dist` 裡的安裝檔和 `latest.json` 一起放進同一個 GitHub Release。
+**更新**：有新版本時上方會出現「立即更新」，設定頁最下面也可以檢查。原始碼版：程式檔改過就算有更新，按了會重新啟動。安裝版：讀更新來源的 `latest.json`，下載安裝檔、核對 SHA-256，換掉程式後重新開啟；失敗時舊版不受影響。發布新版：改 `newses/core/config.py` 的 `APP_VERSION`，提交後推上同名標籤（例如 `v0.3.0`），GitHub Actions（`.github/workflows/build.yml`）會打包、試裝並建立 Release 草稿，確認後按發布。套件版本固定在 `packaging/constraints.txt`。更新來源寫在 `packaging/feed.txt`（沒有這個檔案就用 `dist` 資料夾）；安裝檔和 `latest.json` 要在同一個 GitHub Release。
 
 **AI 引擎**：電腦上已經裝了 Ollama 就直接用；沒有的話，第一次設定時自動下載官方免安裝版（約 1.7 GB，解壓後約 2.5 GB），放在資料夾的 `engine/ollama`，中斷了會接著下載。內建的 Ollama 只在 Newses 開著時執行，結束 Newses 就一起關掉；沒有安裝畫面、系統匣圖示或開機自動啟動。模型放在 Ollama 預設位置（使用者資料夾的 `.ollama`），之後改裝正式版 Ollama 不用重新下載模型。
 
