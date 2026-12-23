@@ -1,0 +1,149 @@
+# 每日新聞整理｜{{ date_label }}
+
+> 共 **{{ total }}** 則新聞（歸併為 {{ stories|length }} 個事件），來自 {{ n_sources }} 個來源{% if others_text %}，另有 {{ others_text }}{% endif %}｜整理時間 {{ generated }}
+
+{% set sec = namespace(n=0) %}
+{% set nums = "一二三四五六七八九" %}
+{% if digest %}
+{% set sec.n = sec.n + 1 %}
+## {{ nums[sec.n - 1] }}、今日統整
+
+{% if digest is mapping %}
+{% if digest.lead %}
+{{ digest.lead }}
+
+{% endif %}
+{% if digest.numbers %}
+**數字看今天：** {% for n in digest.numbers %}**{{ n.value }}** {{ n.label }}{% if not loop.last %}　｜　{% endif %}{% endfor +%}
+
+{% endif %}
+{% if digest.points %}
+### 今日重點
+
+{% for p in digest.points %}
+{{ loop.index }}. **{{ p.title }}**{% if p.n_sources > 1 %}（{{ p.n_sources }} 家媒體）{% endif +%}
+   {{ p.what }}{% if p.impact %}<br>{{ p.impact_label }}：{{ p.impact }}{% endif +%}
+{% endfor %}
+
+{% endif %}
+{% if digest.trends %}
+### 趨勢
+
+{% for t in digest.trends %}
+**{{ t.name }}**（{% if t.direction %}{{ t.direction }}，{% endif %}{{ t.count_text }}）{% if t.text %}：{{ t.text }}{% endif +%}
+
+{% for it in t["items"] %}
+- {{ it.title }}
+{% endfor %}
+
+{% endfor %}
+{% endif %}
+{% if digest.followups %}
+### 後續發展
+
+{% for f in digest.followups %}
+- **{{ f.title }}**<br>{{ f.date[5:7] | int }}/{{ f.date[8:10] | int }}：{{ f.before }}<br>今天：{{ f.now }}
+{% endfor %}
+
+{% endif %}
+{% if digest.points and digest.sections %}
+### 其他要聞
+
+{% endif %}
+{% for sct in digest.sections %}
+**【{{ sct.name }}】**
+
+{% for it in sct["items"] %}
+- **{{ it.title }}**{% if it.n_sources > 1 %}（{{ it.n_sources }} 家媒體）{% endif %}{% if it.summary %}：{{ it.summary }}{% endif +%}
+{% endfor %}
+
+{% endfor %}
+{% if digest.voices %}
+**各方說法：**
+
+{% for w in digest.voices %}
+- {{ w.speaker }}：{{ w.text }}
+{% endfor %}
+
+{% endif %}
+{% if digest.watch %}
+**接下來關注：**
+
+{% for w in digest.watch %}
+- {% if w.speaker %}{{ w.speaker }}：{% endif %}{{ w.text }}
+{% endfor %}
+
+{% endif %}
+{% else %}
+{% for p in digest %}
+- {{ p }}
+{% endfor %}
+
+{% endif %}
+{% endif %}
+{% if highlights %}
+{% set sec.n = sec.n + 1 %}
+## {{ nums[sec.n - 1] }}、今日焦點
+
+{% for s in highlights %}
+### {{ loop.index }}. {{ s.title }}
+
+`{{ s.category }}`　來源：{{ s.sources | join("、") }}
+
+**一句話：** {{ s.one_line }}
+
+{% if s.statements and not s.merged %}
+{% for x in s.statements %}
+- {% if x.speaker not in ("報導", "記者", "") %}**{{ x.speaker }}**：{% endif %}{{ x.content }}{% if x.kind in ("看法", "預測") %}（{{ x.kind }}）{% endif +%}
+{% endfor %}
+{% else %}
+{% for p in s.outline %}
+- {{ p }}
+{% endfor %}
+{% endif %}
+
+{% if s.why_matters %}**為什麼重要：** {{ s.why_matters }}
+{% endif %}{% if s.viewpoints %}
+
+**各家報導角度：**
+
+{% for v in s.viewpoints %}
+- {{ v.source }}：{{ v.angle }}{% if v.voices %}（引用：{{ v.voices | join("、") }}）{% endif %}
+
+{% endfor %}
+{% endif %}
+{% if s.differences %}
+
+**各家說法不同之處：** {{ s.differences }}
+{% endif %}
+
+{{ "原文" if s.n_articles == 1 else "各家報導（" ~ s.n_articles ~ " 則）" }}：{% for l in s.links %}[{{ l.source }}]({{ l.url }}){% if not loop.last %}、{% endif %}{% endfor +%}
+
+{% endfor %}
+{% endif %}
+{% for kind, items in others %}
+{% set sec.n = sec.n + 1 %}
+## {{ nums[sec.n - 1] }}、{{ kind.section }}
+
+
+{% for s in items %}
+- **{{ s.title }}**（{{ s.sources | join("、") }}{% if s.engagement.get("留言") %}，{% if "推" in s.engagement %}推 {{ s.engagement["推"] }}・噓 {{ s.engagement.get("噓", 0) }}{% else %}{{ s.engagement["留言"] }} 則留言{% endif %}{% endif %}）：{{ s.one_line }}{% if s.why_matters %}　{{ kind.why }}：{{ s.why_matters }}{% endif %}　[原文]({{ s.links[0].url }})
+{% endfor %}
+
+{% endfor %}
+{% set sec.n = sec.n + 1 %}
+## {{ nums[sec.n - 1] }}、分類速覽
+
+{% for cat, items in by_category %}
+### {{ cat }}（{{ items | length }}）
+
+| 新聞 | 來源 |
+|---|---|
+{% for s in items %}
+| [**{{ s.title | cell }}**]({{ s.links[0].url }})<br>{{ s.one_line | cell }} | {{ s.sources | join("、") | cell }} |
+{% endfor %}
+
+{% endfor %}
+---
+
+**分類統計：** {% for cat, n in stats %}{{ cat }} {{ n }}{% if not loop.last %}｜{% endif %}{% endfor %}

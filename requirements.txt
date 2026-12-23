@@ -1,0 +1,13 @@
+# 視窗介面（Qt + Windows 11 Fluent 風格元件）
+PySide6
+PySide6-Fluent-Widgets
+# 蒐集新聞
+httpx
+feedparser
+trafilatura
+beautifulsoup4
+lxml
+# 日報、硬體偵測、簡繁轉換
+jinja2
+psutil
+opencc-python-reimplemented
